@@ -1,4 +1,4 @@
-const CACHE = 'mashwar-v2';
+const CACHE = 'mashwar-v3';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'places.js', 'radars.js', 'manifest.webmanifest',
   'leaflet.js', 'leaflet.css',

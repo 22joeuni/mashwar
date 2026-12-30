@@ -54,8 +54,9 @@
     el('stop', { offset: '0%', 'stop-color': '#ffffff', 'stop-opacity': '0.10' }, glass);
     el('stop', { offset: '60%', 'stop-color': '#ffffff', 'stop-opacity': '0' }, glass);
 
-    el('circle', { cx: CX, cy: CY, r: R + 26, fill: `url(#faceG${svg.id})`, stroke: `url(#chrome${svg.id})`, 'stroke-width': 7 }, svg);
-    el('circle', { cx: CX, cy: CY, r: R + 17, fill: 'none', stroke: '#000', 'stroke-opacity': '.55', 'stroke-width': 2 }, svg);
+    const facePath = arcPath(0, 1, R + 26) + ' Z';
+    el('path', { d: facePath, fill: `url(#faceG${svg.id})`, stroke: `url(#chrome${svg.id})`, 'stroke-width': 7, 'stroke-linejoin': 'round' }, svg);
+    el('path', { d: arcPath(0, 1, R + 18), fill: 'none', stroke: '#000', 'stroke-opacity': '.55', 'stroke-width': 2 }, svg);
     el('path', { d: arcPath(0, 0.12, R), fill: 'none', stroke: '#b91c1c', 'stroke-width': 9 }, svg);
     for (let i = 0; i <= 16; i++) {
       const f = i / 16, major = i % 4 === 0;
@@ -72,7 +73,7 @@
     const shape = el('polygon', { points: '0,0 0,0 0,0', fill: '#f97316', stroke: '#7c2d12', 'stroke-width': 1 }, needle);
     el('circle', { cx: CX, cy: CY, r: 15, fill: `url(#chrome${svg.id})`, stroke: '#374151', 'stroke-width': 1.5 }, svg);
     el('circle', { cx: CX, cy: CY, r: 6, fill: '#1f2937' }, svg);
-    el('ellipse', { cx: CX - 30, cy: CY - 70, rx: 105, ry: 62, fill: `url(#glass${svg.id})` }, svg);
+    el('ellipse', { cx: CX - 34, cy: CY - 62, rx: 96, ry: 54, fill: `url(#glass${svg.id})` }, svg);
 
     function set(f) {
       const frac = Math.min(1, Math.max(0, f || 0));
@@ -525,8 +526,8 @@
     $('speedNow').textContent = F0.format(trip.speed || 0);
     $('remainKm').textContent = F0.format(kmR);
     $('coveredKm').textContent = F0.format(kmC);
-    const hrs = Math.max(1 / 60, (Date.now() - trip.startedAt) / 3600000);
-    $('avgSpeed').textContent = F0.format(kmC / hrs);
+    const secs = (Date.now() - trip.startedAt) / 1000;
+    $('avgSpeed').textContent = secs < 120 ? '—' : F0.format(kmC / (secs / 3600));
     $('barFill').style.width = Math.min(100, (trip.covered / trip.total) * 100) + '%';
     const left = fuelLeft();
     $('tankLeft').textContent = F1.format(left);
