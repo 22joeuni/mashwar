@@ -13,9 +13,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -24,11 +21,23 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Configure bubblewrap (skip prompts)
+      - name: Configure bubblewrap (SDK layout + no prompts)
         run: |
+          set -e
+          REAL=/usr/local/lib/android/sdk
+          SDK=$HOME/android-sdk
+          mkdir -p "$SDK/bin"
+          ln -sfn "$REAL/cmdline-tools/latest/bin/sdkmanager" "$SDK/bin/sdkmanager"
+          for d in platform-tools platforms build-tools cmdline-tools; do
+            if [ -e "$REAL/$d" ]; then ln -sfn "$REAL/$d" "$SDK/$d"; fi
+          done
+          yes | "$SDK/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+          "$SDK/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
           mkdir -p "$HOME/.bubblewrap"
-          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "/usr/local/lib/android/sdk" > "$HOME/.bubblewrap/config.json"
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JAVA_HOME" "$SDK" > "$HOME/.bubblewrap/config.json"
           cat "$HOME/.bubblewrap/config.json"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
 
       - name: Install bubblewrap
         run: npm install -g @bubblewrap/cli
@@ -37,6 +46,9 @@ jobs:
         run: |
           echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$GITHUB_WORKSPACE/mashwar.keystore"
           ls -l "$GITHUB_WORKSPACE/mashwar.keystore"
+
+      - name: Generate android project
+        run: bubblewrap update --skipPwaValidation || true
 
       - name: Build APK
         env:
@@ -59,4 +71,5 @@ jobs:
           git push || echo "push failed"
 
       - name: Fingerprint
+        if: always()
         run: keytool -list -v -keystore mashwar.keystore -storepass "${{ secrets.KEYSTORE_PASS }}" | grep -i sha256 || true
