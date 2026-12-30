@@ -186,3 +186,5 @@ h2{font-size:22px;margin:0 0 12px}
 .toggle{margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);
   background:transparent;color:var(--dim);font-size:14px;font-family:inherit}
 .toggle.off{color:#fca5a5;border-color:#7f1d1d}
+.fuel-alert{margin-top:12px;background:#3a1111;border:1px solid #7f1d1d;color:#fecaca;border-radius:12px;
+  padding:10px 12px;font-size:14px;font-weight:700;text-align:center;line-height:1.4}

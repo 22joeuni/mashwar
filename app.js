@@ -466,6 +466,17 @@
     updateTripUI();
     initTripMap();
     requestWakeLock();
+    const need = route.total / 1000 / trip.kmpl;
+    if (need > trip.startFuel + 0.05) {
+      const shortL = need - trip.startFuel;
+      const shortKm = shortL * trip.kmpl;
+      const el = $('fuelAlert');
+      el.hidden = false;
+      el.textContent = `البنزين مش هيكفي، هتحتاج تفول — ناقص ${F1.format(shortL)} لتر (حوالي ${F0.format(shortKm)} كم)`;
+      speak('البنزين مش هيكفي، هتحتاج تفول');
+    } else {
+      $('fuelAlert').hidden = true;
+    }
     speak(`يلا بينا، المشوار ${F0.format(route.total / 1000)} كيلو`);
     watchId = geoWatch(handlePos, handleGeoErr);
     window.__trip = trip;
@@ -508,6 +519,17 @@
       $('gpsDot').className = 'gps-dot ok'; $('gpsDot').textContent = 'GPS شغال';
       trip.hint = pr.idx;
       if (pr.along > trip.covered) trip.covered = pr.along;
+    }
+    // shortage while driving: remaining fuel vs remaining distance
+    const needNow = Math.max(0, trip.total / 1000 - trip.covered / 1000) / trip.kmpl;
+    if (needNow > fuelLeft() + 0.05) {
+      const el = $('fuelAlert');
+      el.hidden = false;
+      el.textContent = `البنزين مش هيكفي، هتحتاج تفول — ناقص ${F1.format(needNow - fuelLeft())} لتر`;
+      if (!trip.shortWarnAt || trip.covered / 1000 - trip.shortWarnAt >= 15) {
+        trip.shortWarnAt = trip.covered / 1000;
+        speak('البنزين مش هيكفي، هتحتاج تفول');
+      }
     }
     if (meMarker) meMarker.setLatLng([p.lat, p.lon]);
     if (tripMap && pr.off < 3000) tripMap.panTo([p.lat, p.lon], { animate: false });
