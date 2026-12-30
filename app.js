@@ -647,6 +647,11 @@
   document.querySelectorAll('.mode-switch .chip').forEach((x) => x.classList.toggle('active', x.dataset.mode === S.mode));
   initSetupMap();
 
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
   window.__app = {
     get state() { return { S, dest, route: route && { total: route.total, duration: route.duration, pts: route.pts.length }, trip, radars: radarList(), log: loadJSON('mashwar.log', []) }; },
     startTrip, stopTrip, setFuel, speak, choose, addRadar, renderRadarMarkers
