@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مشوار</title>
+<meta name="theme-color" content="#0a1020">
+<meta name="description" content="مشوار: مسافة الطريق، بنزين المشوار، عدّاد بنزين، وتنبيه صوتي كل ١٠ كيلو.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= شاشة المشوار ================= -->
+  <section id="setup" class="screen">
+    <header class="top">
+      <div class="brand">
+        <span class="logo">⛽</span>
+        <div>
+          <h1>مشوار</h1>
+          <p class="sub">لانسر ٩٨ · بنزين ٨٠</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-wrap">
+      <label class="lbl" for="q">رايح فين؟</label>
+      <div class="search-box">
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="اكتب مكان… القاهرة، الإسكندرية، برج القاهرة" aria-label="ابحث عن المكان">
+        <button id="clearQ" class="clear" type="button" aria-label="امسح" hidden>✕</button>
+      </div>
+      <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+      <p id="searchNote" class="note" hidden></p>
+    </div>
+
+
+    <div class="card quick-card">
+      <div class="card-head"><span>مشاويرك المعتادة</span><span class="hint">دوسة واحدة</span></div>
+      <div class="qp-group"><div class="qp-title">الفيوم</div><div id="qpFayoum" class="qp-list"></div></div>
+      <div class="qp-group"><div class="qp-title">٦ أكتوبر</div><div id="qpOctober" class="qp-list"></div></div>
+    </div>
+
+    <div id="routeCard" class="card route" hidden>
+      <div class="dest-line">
+        <span class="pin">📍</span>
+        <span id="destName" class="dest-name"></span>
+      </div>
+      <div class="big-row">
+        <div class="stat">
+          <div id="distKm" class="stat-num">—</div>
+          <div class="stat-lbl">كيلو</div>
+        </div>
+        <div class="stat">
+          <div id="driveTime" class="stat-num">—</div>
+          <div class="stat-lbl">وقت السواقة</div>
+        </div>
+      </div>
+      <div class="fuel">
+        <div class="fuel-head">
+          <span>بنزين المشوار</span>
+          <span id="fuelModeName" class="mode-name">داخل المدينة</span>
+        </div>
+        <div class="fuel-row">
+          <div class="fuel-big"><span id="litres">—</span> <span class="unit">لتر</span></div>
+          <div class="fuel-big cost"><span id="cost">—</span> <span class="unit">ج.م</span></div>
+        </div>
+        <div id="fuelAlt" class="fuel-alt"></div>
+        <div id="fuelWarn" class="warn" hidden></div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="نوع الطريق">
+        <button type="button" data-mode="city" class="chip active">داخل المدينة</button>
+        <button type="button" data-mode="highway" class="chip">طريق سريع</button>
+      </div>
+    </div>
+
+    <!-- ============ عدّاد البنزين ============ -->
+    <div class="card gauge-card">
+      <div class="card-head">
+        <span>بنزين التانك دلوقتي</span>
+        <span class="hint">اسحب المؤشر على ما يطابق عدّاد العربية</span>
+      </div>
+      <svg id="setupGauge" class="gauge" viewBox="0 0 300 176" aria-label="عدّاد البنزين" role="slider" aria-valuemin="0" aria-valuemax="50" aria-valuenow="50"></svg>
+      <div class="gauge-num"><span id="setupFuelNum">—</span> <span class="unit">لتر</span></div>
+      <div id="setupFuelPct" class="gauge-sub">—</div>
+      <div class="quick" role="group" aria-label="نسب سريعة">
+        <button type="button" class="qbtn" data-frac="0">فاضي</button>
+        <button type="button" class="qbtn" data-frac="0.25">ربع</button>
+        <button type="button" class="qbtn" data-frac="0.5">نص</button>
+        <button type="button" class="qbtn" data-frac="0.75">تلات تربع</button>
+        <button type="button" class="qbtn" data-frac="1">فل</button>
+      </div>
+      <div class="money">
+        <label for="addMoney" class="money-lbl">حطيت بنزين بـ</label>
+        <div class="money-row">
+          <input id="addMoney" type="number" inputmode="decimal" step="10" min="0" placeholder="٣٠٠">
+          <span class="unit">ج.م</span>
+          <button id="addMoneyBtn" type="button" class="btn-small">زوّد</button>
+        </div>
+        <p id="moneyNote" class="note" hidden></p>
+      </div>
+    </div>
+
+
+    <!-- ============ خريطة الرادارات ============ -->
+    <div class="card map-card">
+      <div class="card-head">
+        <span>راداراتك على الخريطة</span>
+        <button id="addRadarBtn" type="button" class="btn-small ghost">+ ضيف رادار</button>
+      </div>
+      <div id="setupMap" class="map"></div>
+      <p class="note" id="radarNote">دوس «ضيف رادار» وبعدين دوس على الخريطة عند مكان الرادار. بيتحفظ على الموبايل، وهنبّهك صوت قبل ما توصل له بـ٥٠٠ متر.</p>
+    </div>
+
+    <!-- ============ سجل المشاوير ============ -->
+    <details id="logCard" class="card">
+      <summary>مشاويرك (<span id="logCount">٠</span>)</summary>
+      <ul id="logList" class="log"></ul>
+    </details>
+
+    <details id="settings" class="card settings">
+      <summary>الإعدادات</summary>
+      <div class="field">
+        <label for="price">سعر لتر بنزين ٨٠ (ج.م)</label>
+        <input id="price" type="number" inputmode="decimal" step="0.01" min="1" value="22.75">
+      </div>
+      <div class="field">
+        <label for="city">كم/لتر داخل المدينة</label>
+        <input id="city" type="number" inputmode="decimal" step="0.1" min="1" value="10.2">
+      </div>
+      <div class="field">
+        <label for="highway">كم/لتر على الطريق السريع</label>
+        <input id="highway" type="number" inputmode="decimal" step="0.1" min="1" value="13.5">
+      </div>
+      <div class="field">
+        <label for="tank">سعة التانك (لتر)</label>
+        <input id="tank" type="number" inputmode="decimal" step="1" min="5" value="50">
+      </div>
+      <p class="note">كل ده بيتحفظ على الموبايل ويفضل زي ما هو.</p>
+    </details>
+
+    <div id="startWrap" class="start-wrap" hidden>
+      <button id="startBtn" class="btn-primary" type="button">ابدأ الرحلة</button>
+      <button id="testVoice" class="btn-ghost" type="button">جرّب الصوت</button>
+    </div>
+
+    <p class="note foot">التنبيهات الصوتية شغالة طول ما الصفحة مفتوحة على الشاشة.</p>
+    <p id="locNote" class="note err" hidden></p>
+  </section>
+
+  <!-- ================= شاشة الرحلة ================= -->
+  <section id="trip" class="screen trip" hidden>
+    <div class="trip-top">
+      <span id="tripDest" class="trip-dest"></span>
+      <span id="gpsDot" class="gps-dot">GPS</span>
+    </div>
+
+    <div class="trip-main">
+      <div class="kpi">
+        <div id="speedNow" class="huge">٠</div>
+        <div class="kpi-lbl">السرعة (كم/س)</div>
+      </div>
+      <div class="kpi">
+        <div id="remainKm" class="huge rem">—</div>
+        <div class="kpi-lbl">فاضل (كم)</div>
+      </div>
+    </div>
+
+    <div class="trip-sub">
+      <div><span id="coveredKm">٠</span> كم قطعت</div>
+      <div>متوسط <span id="avgSpeed">—</span> كم/س</div>
+    </div>
+
+    <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+
+    <div class="gauge-wrap">
+      <svg id="tripGauge" class="gauge" viewBox="0 0 300 176" aria-label="بنزين فاضل"></svg>
+      <div class="gauge-num"><span id="tankLeft">—</span> <span class="unit">لتر فاضل</span></div>
+      <div id="tankPct" class="gauge-sub">—</div>
+    </div>
+
+    <div id="tripMap" class="map trip-map"></div>
+
+    <div class="next-call"><span id="nextCall">—</span></div>
+    <button id="speedAlertBtn" type="button" class="toggle">تنبيه السرعة: شغال</button>
+
+    <div class="trip-actions">
+      <button id="stopBtn" class="btn-danger" type="button">إيقاف الرحلة</button>
+    </div>
+
+    <p class="note foot">الشاشة مش هتقفل طول الرحلة (لو الموبايل سامح). الصوت محتاج الصفحة مفتوحة.</p>
+  </section>
+
+  <!-- ================= الخلاصة ================= -->
+  <section id="summary" class="screen" hidden>
+    <h2 class="sum-title">خلصت المشوار</h2>
+    <div class="card">
+      <div class="big-row">
+        <div class="stat"><div id="sumKm" class="stat-num">—</div><div class="stat-lbl">كيلو</div></div>
+        <div class="stat"><div id="sumL" class="stat-num">—</div><div class="stat-lbl">لتر</div></div>
+      </div>
+      <div class="fuel-row">
+        <div class="fuel-big"><span id="sumCost">—</span> <span class="unit">ج.م</span></div>
+      </div>
+      <div id="sumLeft" class="fuel-alt"></div>
+    </div>
+    <button id="backBtn" class="btn-primary" type="button">مشوار جديد</button>
+  </section>
+
+</div>
+<script src="leaflet.js"></script>
+<script src="places.js"></script>
+<script src="radars.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
