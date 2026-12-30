@@ -47,21 +47,21 @@ jobs:
           echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$GITHUB_WORKSPACE/mashwar.keystore"
           ls -l "$GITHUB_WORKSPACE/mashwar.keystore"
 
-      - name: Generate android project
-        run: bubblewrap update --skipPwaValidation || true
-
       - name: Build APK
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
-        run: bubblewrap build --skipPwaValidation
+        run: |
+          printf 'y\ny\ny\ny\ny\ny\n' | script -qec "bubblewrap build --skipPwaValidation" /dev/null
 
       - name: Show outputs
         run: ls -la
 
       - name: Copy and commit APK
         run: |
-          APK=$(ls *.apk | head -1)
+          set -e
+          APK=app-release-signed.apk
+          if [ ! -f "$APK" ]; then APK=$(ls -S *.apk | head -1); fi
           echo "built: $APK"
           cp "$APK" mashwar.apk
           git config user.name "github-actions[bot]"
