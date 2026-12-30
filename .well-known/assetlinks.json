@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.joeuni.mashwar",
+    "sha256_cert_fingerprints": ["F3:AB:00:43:12:33:71:E7:ED:09:AD:C9:C7:AF:84:5E:E9:7F:0D:60:F9:2C:86:9B:F4:F8:0D:F1:06:39:4A:4A"]
+  }
+}]
