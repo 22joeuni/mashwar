@@ -373,6 +373,9 @@
     const s = document.createElement('div'); s.className = 'rsub';
     s.textContent = r.pre ? `متبلّغ عنه — ${r.date || ''}${r.dir ? ' · اتجاه: ' + r.dir : ''}` : 'ضفته أنت';
     d.appendChild(s);
+    if (r.note) {
+      const nt = document.createElement('div'); nt.className = 'rsub'; nt.textContent = r.note; d.appendChild(nt);
+    }
     if (r.source) {
       const src = document.createElement('div'); src.className = 'rsub'; src.textContent = 'المصدر: ' + r.source; d.appendChild(src);
     }
@@ -624,6 +627,13 @@
     dest = null; route = null; qEl.value = ''; $('clearQ').hidden = true;
     $('routeCard').hidden = true; $('startWrap').hidden = true;
     if (setupMap && setupRouteLine) { setupMap.removeLayer(setupRouteLine); setupRouteLine = null; }
+  });
+  $('addRadarHere').addEventListener('click', () => {
+    const p = trip && trip.lastPos ? trip.lastPos : null;
+    if (!p) { speak('لسه مفيش قراية جي بي إس'); return; }
+    addRadar(p.lat, p.lon, 'رادار (ضفته أنا)');
+    $('addRadarHere').textContent = 'اتسجل ✓';
+    setTimeout(() => { $('addRadarHere').textContent = '+ سجّل رادار في مكاني ده'; }, 2500);
   });
   $('testVoice').addEventListener('click', () => speak('الصوت شغال تمام. عدّيت ٢٠ كيلو، فاضل ١٦٤'));
   $('speedAlertBtn').addEventListener('click', () => {
