@@ -52,7 +52,7 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          printf 'y\ny\ny\ny\ny\ny\n' | script -qec "bubblewrap build --skipPwaValidation" /dev/null
+          printf 'y\n\n\n\n\n\n\n\n\n\n\n\n' | script -qec "bubblewrap build --skipPwaValidation" /dev/null
 
       - name: Show outputs
         run: ls -la
