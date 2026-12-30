@@ -39,8 +39,11 @@ jobs:
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
 
-      - name: Install bubblewrap
-        run: npm install -g @bubblewrap/cli
+      - name: Install bubblewrap and expect
+        run: |
+          npm install -g @bubblewrap/cli
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq expect
 
       - name: Write keystore
         run: |
@@ -52,9 +55,24 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          printf 'y\n\n\n\n\n\n\n\n\n\n\n\n' | script -qec "bubblewrap build --skipPwaValidation" /dev/null
+          cat > /tmp/bw.exp <<'EXP'
+          log_user 1
+          set timeout 2400
+          spawn bubblewrap build --skipPwaValidation
+          expect {
+            -re {\(Y/n\)} { send "y\r"; exp_continue }
+            -re {versionName[^:]*:} { send "1.0.0\r"; exp_continue }
+            -re {versionCode[^:]*:} { send "1\r"; exp_continue }
+            -re {\?\s} { send "\r"; exp_continue }
+            eof
+          }
+          catch wait result
+          exit [lindex $result 3]
+          EXP
+          expect -f /tmp/bw.exp
 
       - name: Show outputs
+        if: always()
         run: ls -la
 
       - name: Copy and commit APK
